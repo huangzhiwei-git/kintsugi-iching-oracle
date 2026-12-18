@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Kintsugi I Ching — Interactive 64-Hexagram Oracle</title>
+<style>
+  :root {
+    --bg: #0c0913;
+    --bg2: #151021;
+    --panel: rgba(22, 17, 34, 0.86);
+    --gold-hi: #f8e2b2;
+    --gold: #dfb76e;
+    --gold-dim: #9e7f49;
+    --gold-line: rgba(216, 178, 108, 0.28);
+    --pearl: #f0e9de;
+    --muted: #b6aca0;
+    --cinnabar: #ba4a42;
+    --serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    --sans: "Optima", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #0c0913; }
+  ::-webkit-scrollbar-thumb { background: rgba(216, 178, 108, 0.32); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(239, 207, 142, 0.55); }
+  img { user-select: none; -webkit-user-drag: none; }
+  html, body {
+    height: 100%;
+    background: radial-gradient(ellipse at 50% 35%, #1d162c 0%, #0e0a16 58%, #09060e 100%);
+    color: var(--pearl);
+    font-family: var(--serif);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  #dust {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; opacity: 0.72;
+  }
+  .app {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    max-width: 1180px; margin: 0 auto;
+    padding: 16px 20px 14px;
+  }
+
+  /* Header */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--gold-line);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-emblem {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1px solid var(--gold);
+    display: grid; place-items: center;
+    background: radial-gradient(circle, rgba(223,183,110,0.18), rgba(14,10,22,0.9));
+    box-shadow: 0 0 16px rgba(223,183,110,0.18);
+  }
+  .brand-title {
+    font-size: 19px; letter-spacing: 0.14em; font-weight: 400;
+    background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .brand-sub {
+    font-family: var(--sans); font-size: 10px; letter-spacing: 0.22em;
+    color: var(--gold-dim); text-transform: uppercase; margin-top: 2px;
+  }
+
+  .nav-pills {
+    display: flex; gap: 6px; padding: 4px;
+    background: rgba(12, 9, 19, 0.75);
+    border: 1px solid var(--gold-line);
+    border-radius: 999px;
+  }
+  .nav-btn {
+    background: transparent; color: var(--muted);
+    border: none; padding: 7px 15px; border-radius: 999px;
+    font-family: var(--sans); font-size: 12px; letter-spacing: 0.1em;
+    text-transform: uppercase; cursor: pointer; transition: all 0.24s ease;
+  }
+  .nav-btn:hover { color: var(--gold-hi); }
+  .nav-btn.active {
+    background: linear-gradient(180deg, rgba(239,207,142,0.22), rgba(166,134,78,0.12));
+    color: var(--gold-hi);
+    box-shadow: inset 0 0 0 1px rgba(239,207,142,0.45);
+  }
+
+  .sound-btn {
+    background: transparent; border: 1px solid var(--gold-line); color: var(--gold);
+    border-radius: 999px; padding: 6px 13px; cursor: pointer;
+    font-family: var(--sans); font-size: 11px; letter-spacing: 0.12em;
+    text-transform: uppercase; transition: all 0.2s;
+  }
+  .sound-btn:hover { border-color: var(--gold); color: var(--gold-hi); }
+
+  /* Main Stage */
+  main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 16px 0; }
+  .view { display: none; animation: fadeIn 0.35s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Intention & Controls Bar */
+  .controls-bar {
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 18px;
+  }
+  .intent-input {
+    width: min(370px, 100%);
+    background: rgba(14, 10, 22, 0.78);
+    border: 1px solid var(--gold-line); border-radius: 999px;
+    padding: 9px 18px; color: var(--pearl);
+    font-family: var(--serif); font-style: italic; font-size: 14px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .intent-input:focus { border-color: var(--gold); }
+  .intent-input::placeholder { color: rgba(182,172,160,0.55); }
+
+  .btn {
+    border-radius: 999px; padding: 9px 20px; cursor: pointer;
+    font-family: var(--sans); font-size: 12px; letter-spacing: 0.13em;
+    text-transform: uppercase; transition: all 0.24s ease; border: 1px solid var(--gold);
+  }
+  .btn-gold {
+    background: linear-gradient(180deg, #ecd194, #c99b4f);
+    color: #140e1c; font-weight: 700;
+    box-shadow: 0 4px 18px rgba(223,183,110,0.22);
+  }
+  .btn-gold:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(248,226,178,0.34); }
+  .btn-ghost {
+    background: rgba(20, 15, 30, 0.72); color: var(--gold-hi);
+    border-color: var(--gold-line);
+  }
+  .btn-ghost:hover { border-color: var(--gold); background: rgba(223,183,110,0.12); }
+
+  /* Single Daily Pull Stage */
+  .daily-stage {
+    display: grid; grid-template-columns: minmax(250px, 310px) 1fr;
+    gap: 28px; align-items: center; max-width: 960px; margin: 0 auto;
+  }
+  @media (max-width: 760px) {
+    .daily-stage { grid-template-columns: 1fr; justify-items: center; }
+  }
+
+  /* 3D Flip Card */
+  .card-slot { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .slot-label {
+    font-family: var(--sans); font-size: 11px; letter-spacing: 0.18em;
+    color: var(--gold); text-transform: uppercase;
+  }
+  .card-scene {
+    width: 262px; height: 449px;
+    perspective: 1400px; cursor: pointer; position: relative;
+  }
+  .card-scene.sm { width: 176px; height: 302px; }
+  @media (max-width: 680px) {
+    .card-scene.sm { width: 148px; height: 254px; }
+  }
+  .card-3d {
+    width: 100%; height: 100%; position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    border-radius: 16px;
+  }
+  .card-scene:hover .card-3d:not(.flipped) {
+    transform: translateY(-6px) rotateX(4deg);
+  }
+  .card-3d.flipped { transform: rotateY(180deg); }
+  .card-3d.shuffling { animation: shufflePulse 0.48s ease; }
+  @keyframes shufflePulse {
+    0% { transform: scale(1) rotateZ(0deg); }
+    35% { transform: scale(0.94) rotateZ(-3deg) translateY(-6px); }
+    70% { transform: scale(0.97) rotateZ(2.5deg); }
+    100% { transform: scale(1) rotateZ(0deg); }
+  }
+  .card-face {
+    position: absolute; inset: 0; border-radius: 16px; overflow: hidden;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(223,183,110,0.32);
+    background: #0e0b14;
+  }
+  .card-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card-back { transition: opacity 0.2s ease 0.22s; }
+  .card-front { transform: rotateY(180deg); z-index: 2; }
+  .card-3d.flipped .card-back { opacity: 0; pointer-events: none; }
+  .card-scene.selected .card-front {
+    box-shadow: 0 18px 50px rgba(0,0,0,0.75), 0 0 0 2px var(--gold-hi), 0 0 28px rgba(248,226,178,0.25);
+  }
+  .tap-hint {
+    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: rgba(12, 9, 19, 0.84); border: 1px solid rgba(239,207,142,0.5);
+    color: var(--gold-hi); padding: 5px 13px; border-radius: 999px;
+    font-family: var(--sans); font-size: 10px; letter-spacing: 0.16em;
+    text-transform: uppercase; white-space: nowrap;
+    pointer-events: none; transition: opacity 0.25s;
+  }
+  .card-3d.flipped .tap-hint { opacity: 0; }
+
+  /* Reading Panel */
+  .reading-panel {
+    background: var(--panel);
+    border: 1px solid var(--gold-line);
+    border-radius: 20px;
+    padding: 24px 26px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.45);
+    min-height: 360px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .reading-empty {
+    text-align: center; padding: 20px 10px;
+  }
+  .reading-empty h2 {
+    font-weight: 400; font-size: 24px; letter-spacing: 0.08em;
+    color: var(--gold-hi); margin-bottom: 10px;
+  }
+  .reading-empty p { color: var(--muted); font-size: 15px; line-height: 1.7; max-width: 440px; margin: 0 auto; }
+
+  .r-head { display: flex; align-items: center; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--gold-line); }
+  .hex-svg { flex-shrink: 0; }
+  .r-num { font-family: var(--sans); font-size: 11px; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase; }
+  .r-title { font-size: 26px; font-weight: 400; letter-spacing: 0.06em; color: var(--gold-hi); margin: 3px 0; }
+  .r-sub { font-family: var(--sans); font-size: 12px; letter-spacing: 0.16em; color: var(--pearl); text-transform: uppercase; }
+  .r-kw { font-style: italic; color: var(--gold); font-size: 14px; margin-top: 4px; }
+
+  .r-sec { margin-top: 15px; }
+  .r-label {
+    font-family: var(--sans); font-size: 10.5px; letter-spacing: 0.2em;
+    color: var(--gold); text-transform: uppercase; margin-bottom: 5px;
+  }
+  .r-text { font-size: 16px; line-height: 1.6; color: var(--pearl); }
+  .r-text.subtle { font-size: 14.5px; color: var(--muted); }
+  .r-text.italic { font-style: italic; font-size: 14px; color: var(--muted); }
+
+  .r-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--gold-line); }
+
+  /* Three-Card Spread */
+  .spread-row {
+    display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .spread-reading-wrap { max-width: 860px; margin: 0 auto; }
+
+  /* Sample Preview & Locked Vault View */
+  .preview-lead {
+    text-align: center; margin-bottom: 14px;
+    font-size: 13.5px; color: var(--muted);
+  }
+  .preview-lead strong { color: var(--gold-hi); font-weight: 600; }
+  .sample-grid {
+    display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 10px; max-width: 1120px; margin: 0 auto 18px;
+  }
+  @media (max-width: 900px) { .sample-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .sample-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .g-card {
+    border-radius: 10px; overflow: hidden; cursor: pointer;
+    border: 1px solid rgba(216,178,108,0.28);
+    transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
+    background: #0e0b14;
+  }
+  .g-card:hover { transform: translateY(-4px); border-color: var(--gold-hi); box-shadow: 0 10px 26px rgba(0,0,0,0.6); }
+  .g-card img { width: 100%; display: block; aspect-ratio: 7 / 12; object-fit: cover; }
+
+  .vault-box {
+    max-width: 1080px; margin: 0 auto;
+    background: rgba(16, 12, 26, 0.82);
+    border: 1px solid var(--gold-line);
+    border-radius: 16px; padding: 16px 18px;
+  }
+  .vault-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .vault-title { font-family: var(--sans); font-size: 12px; letter-spacing: 0.16em; color: var(--gold-hi); text-transform: uppercase; }
+  .vault-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 8px; max-height: 175px; overflow-y: auto; padding-right: 4px;
+  }
+  .locked-pill {
+    display: flex; align-items: center; gap: 9px;
+    padding: 7px 10px; border-radius: 10px;
+    background: rgba(24, 18, 36, 0.72);
+    border: 1px solid rgba(216, 178, 108, 0.16);
+    text-decoration: none; color: var(--muted); transition: border-color 0.2s, color 0.2s;
+  }
+  .locked-pill:hover { border-color: var(--gold); color: var(--gold-hi); }
+  .locked-num { font-family: var(--sans); font-size: 10px; letter-spacing: 0.12em; color: var(--gold); min-width: 34px; }
+  .locked-name { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 40;
+    background: rgba(6, 4, 10, 0.84); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    max-width: 820px; width: 100%;
+    background: #130e1e; border: 1px solid var(--gold);
+    border-radius: 22px; padding: 22px; position: relative;
+    display: grid; grid-template-columns: 230px 1fr; gap: 22px; align-items: center;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.8);
+  }
+  @media (max-width: 680px) { .modal-box { grid-template-columns: 1fr; max-height: 90vh; overflow-y: auto; } }
+  .modal-img { width: 100%; border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.65); }
+  .modal-close {
+    position: absolute; top: 12px; right: 14px;
+    background: transparent; border: 1px solid var(--gold-line); color: var(--gold-hi);
+    width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px;
+  }
+
+  /* Footer Conversion Bar */
+  footer {
+    margin-top: auto;
+    padding: 11px 16px;
+    border-radius: 14px;
+    background: linear-gradient(90deg, rgba(28, 21, 42, 0.92), rgba(20, 15, 31, 0.92));
+    border: 1px solid rgba(223, 183, 110, 0.36);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .cta-copy { font-size: 13.5px; color: var(--pearl); line-height: 1.4; }
+  .cta-copy strong { color: var(--gold-hi); font-weight: 600; }
+  .cta-sale {
+    display: inline-block; background: rgba(186, 74, 66, 0.25);
+    border: 1px solid rgba(226, 112, 104, 0.6); color: #ffd4cf;
+    font-family: var(--sans); font-size: 10.5px; letter-spacing: 0.1em;
+    padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 1px;
+  }
+  .cta-link {
+    text-decoration: none;
+    background: linear-gradient(180deg, #f3d79b, #cfa152);
+    color: #140e1c; font-family: var(--sans); font-size: 11.5px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 9px 18px; border-radius: 999px; white-space: nowrap;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .cta-link:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(243,215,155,0.34); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%) translateY(12px);
+    background: rgba(20,15,30,0.95); border: 1px solid var(--gold); color: var(--gold-hi);
+    padding: 8px 18px; border-radius: 999px; font-family: var(--sans); font-size: 12px;
+    letter-spacing: 0.1em; opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<canvas id="dust"></canvas>
+
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-emblem" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <rect x="4" y="4" width="16" height="2" rx="1" fill="#f8e2b2"/>
+          <rect x="4" y="8" width="16" height="2" rx="1" fill="#dfb76e"/>
+          <rect x="4" y="12" width="6.5" height="2" rx="1" fill="#dfb76e"/>
+          <rect x="13.5" y="12" width="6.5" height="2" rx="1" fill="#dfb76e"/>
+          <rect x="4" y="16" width="16" height="2" rx="1" fill="#dfb76e"/>
+          <rect x="4" y="20" width="6.5" height="2" rx="1" fill="#f8e2b2"/>
+          <rect x="13.5" y="20" width="6.5" height="2" rx="1" fill="#f8e2b2"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">THE KINTSUGI I CHING</div>
+        <div class="brand-sub">Interactive Oracle Demo · 8 Featured Hexagrams</div>
+      </div>
+    </div>
+
+    <nav class="nav-pills" role="tablist">
+      <button class="nav-btn active" data-tab="daily">Daily Pull</button>
+      <button class="nav-btn" data-tab="spread">3-Card Spread</button>
+      <button class="nav-btn" data-tab="gallery">8-Card Sample</button>
+    </nav>
+
+    <button id="soundToggle" class="sound-btn" type="button">Sound: On</button>
+  </header>
+
+  <main>
+    <!-- VIEW 1: DAILY SOVEREIGN PULL -->
+    <section id="view-daily" class="view active">
+      <div class="controls-bar">
+        <input id="dailyIntent" class="intent-input" type="text" maxlength="100"
+               placeholder="Hold a quiet question in mind (optional)..." />
+        <button id="dailyDrawBtn" class="btn btn-gold" type="button">Shuffle &amp; Draw</button>
+      </div>
+
+      <div class="daily-stage">
+        <div class="card-slot">
+          <div class="slot-label">Daily Sovereign Pull</div>
+          <div id="dailyCardScene" class="card-scene" tabindex="0" role="button" aria-label="Flip Daily Hexagram Card">
+            <div id="dailyCard3d" class="card-3d">
+              <div class="card-face card-back">
+                <img src="cards/00_back.webp" alt="Kintsugi I Ching Card Back" />
+                <div class="tap-hint">Click Card to Reveal</div>
+              </div>
+              <div class="card-face card-front">
+                <img id="dailyFrontImg" src="cards/01.webp" alt="Drawn Hexagram" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="dailyReading" class="reading-panel">
+          <div class="reading-empty">
+            <h2>Pause Three Breaths</h2>
+            <p>Click the face-down celestial card—or press <strong>Shuffle &amp; Draw</strong>—to sample one of 8 iconic Kintsugi I Ching Hexagrams. All 64 full-resolution cards &amp; printable PDFs await in the collector's suite below.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: THREE-CARD SITUATION SPREAD -->
+    <section id="view-spread" class="view">
+      <div class="controls-bar">
+        <input id="spreadIntent" class="intent-input" type="text" maxlength="100"
+               placeholder="Focus on a situation or choice (optional)..." />
+        <button id="spreadShuffleBtn" class="btn btn-gold" type="button">Deal 3 Cards</button>
+        <button id="spreadRevealBtn" class="btn btn-ghost" type="button">Reveal All</button>
+        <button id="spreadCopyBtn" class="btn btn-ghost" type="button">Copy Spread</button>
+      </div>
+
+      <div id="spreadRow" class="spread-row"></div>
+      <div class="spread-reading-wrap">
+        <div id="spreadReading" class="reading-panel" style="min-height: 220px;">
+          <div class="reading-empty">
+            <h2>Three-Card Situation Spread</h2>
+            <p>Click each card from left to right to reveal <strong>Present Ground</strong>, <strong>Hidden Pivot</strong>, and <strong>Emerging Horizon</strong>. Click any revealed card to read its full counsel.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: 8-CARD SAMPLE PREVIEW + 56 LOCKED COLLECTOR VAULT -->
+    <section id="view-gallery" class="view">
+      <div class="preview-lead">
+        Showing <strong>8 Featured Sample Cards</strong> included in this free browser demo (click any card to inspect its reading).
+      </div>
+      <div id="galleryGrid" class="sample-grid"></div>
+      <div class="vault-box">
+        <div class="vault-head">
+          <div class="vault-title">✦ 56 Additional Hexagrams Unlocked in the Full 300 DPI Edition</div>
+          <a class="cta-link" style="padding:6px 14px;font-size:10.5px;" href="https://huangzhiwei-git.itch.io/kintsugi-iching-64-oracle-deck" target="_blank" rel="noopener">Unlock All 64 Cards ($6.49 · -35%) ↗</a>
+        </div>
+        <div id="vaultGrid" class="vault-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="cta-copy">
+      <strong>Own the Collector's Printable &amp; HD Suite</strong>
+      <span class="cta-sale">-35% WINTER SALE · $6.49</span><br />
+      65 Lossless 300 DPI PNG Cards · A4 &amp; US Letter Print-Ready PDFs · 34-Page Illustrated Guidebook · Free 8-Card Print Sample
+    </div>
+    <a class="cta-link" href="https://huangzhiwei-git.itch.io/kintsugi-iching-64-oracle-deck" target="_blank" rel="noopener">
+      Get Full Deck ($6.49) ↗
+    </a>
+  </footer>
+</div>
+
+<!-- Gallery Inspection Modal -->
+<div id="modal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <button id="modalClose" class="modal-close" type="button" aria-label="Close">×</button>
+    <img id="modalImg" class="modal-img" src="" alt="" />
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="deck_data.js"></script>
+<script>
+(() => {
+  const DECK = window.KINTSUGI_SAMPLE_DECK || [];
+  const LOCKED = window.KINTSUGI_LOCKED_INDEX || [];
+  let soundOn = true;
+  let audioCtx = null;
+
+  document.addEventListener('contextmenu', e => {
+    if (e.target && e.target.tagName === 'IMG') e.preventDefault();
+  });
+
+  // --- Synthesized Zen Singing Bowl & Card Rustle (Zero external audio files) ---
+  function getCtx() {
+    if (!soundOn) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playChime(baseFreq = 432) {
+    const ctx = getCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.exponentialRampToValueAtTime(0.11, now + 0.04);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+    master.connect(ctx.destination);
+
+    [1, 2.003, 2.996].forEach((mult, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(baseFreq * mult, now);
+      g.gain.setValueAtTime(idx === 0 ? 0.65 : idx === 1 ? 0.25 : 0.1, now);
+      osc.connect(g); g.connect(master);
+      osc.start(now); osc.stop(now + 2.5);
+    });
+  }
+
+  function playRustle() {
+    const ctx = getCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const len = Math.floor(ctx.sampleRate * 0.16);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'bandpass'; flt.frequency.value = 1600; flt.Q.value = 1.2;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.06, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    src.connect(flt); flt.connect(g); g.connect(ctx.destination);
+    src.start(now);
+  }
+
+  // --- Gold Dust Ambient Canvas ---
+  const canvas = document.getElementById('dust');
+  const c2d = canvas.getContext('2d');
+  let particles = [];
+  function resizeDust() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeDust();
+  window.addEventListener('resize', resizeDust);
+  for (let i = 0; i < 42; i++) {
+    particles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: 0.7 + Math.random() * 1.8,
+      vx: (Math.random() - 0.5) * 0.18,
+      vy: -0.12 - Math.random() * 0.26,
+      a: 0.15 + Math.random() * 0.45,
+      ph: Math.random() * Math.PI * 2,
+    });
+  }
+  function tickDust(t) {
+    c2d.clearRect(0, 0, canvas.width, canvas.height);
+    for (const p of particles) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.y < -8) { p.y = canvas.height + 8; p.x = Math.random() * canvas.width; }
+      if (p.x < -8) p.x = canvas.width + 8;
+      if (p.x > canvas.width + 8) p.x = -8;
+      const alpha = p.a * (0.65 + 0.35 * Math.sin(t * 0.0015 + p.ph));
+      c2d.beginPath();
+      c2d.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      c2d.fillStyle = `rgba(243, 213, 152, ${alpha.toFixed(3)})`;
+      c2d.fill();
+    }
+    requestAnimationFrame(tickDust);
+  }
+  requestAnimationFrame(tickDust);
+
+  // --- Helpers ---
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2100);
+  }
+
+  let hexSvgUid = 0;
+  function hexSvg(linesB2T) {
+    const gid = `hg_${++hexSvgUid}`;
+    const bits = linesB2T.split('').reverse();
+    let rects = '';
+    bits.forEach((b, idx) => {
+      const y = idx * 10;
+      if (b === '1') {
+        rects += `<rect x="0" y="${y}" width="54" height="5" rx="2.5" fill="url(#${gid})"/>`;
+      } else {
+        rects += `<rect x="0" y="${y}" width="21" height="5" rx="2.5" fill="url(#${gid})"/>`;
+        rects += `<rect x="33" y="${y}" width="21" height="5" rx="2.5" fill="url(#${gid})"/>`;
+      }
+    });
+    return `<svg class="hex-svg" width="54" height="56" viewBox="0 0 54 56">
+      <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f8e2b2"/><stop offset="100%" stop-color="#d4a657"/>
+      </linearGradient></defs>${rects}</svg>`;
+  }
+
+  function renderReadingHTML(card, roleLabel = '', includeActions = true) {
+    const badge = roleLabel ? `${roleLabel}  ·  ` : '';
+    const actions = includeActions ? `
+      <div class="r-actions">
+        <button class="btn btn-ghost" type="button" data-copy-single="${card.code}">Copy Reading</button>
+        <button class="btn btn-gold" type="button" id="innerDrawAgain">Draw Another Card</button>
+      </div>` : '';
+    return `
+      <div class="r-head">
+        ${hexSvg(card.lines)}
+        <div>
+          <div class="r-num">${badge}${card.roman} · HEXAGRAM ${card.code}</div>
+          <h2 class="r-title">${card.title.toUpperCase()}</h2>
+          <div class="r-sub">${card.pinyin}  ·  ${card.upper.toUpperCase()} OVER ${card.lower.toUpperCase()}</div>
+          <div class="r-kw">${card.keywords}</div>
+        </div>
+      </div>
+      <div class="r-sec">
+        <div class="r-label">Oracle Guidance</div>
+        <div class="r-text">${card.oracle}</div>
+      </div>
+      <div class="r-sec">
+        <div class="r-label">Elemental Polarity</div>
+        <div class="r-text subtle">${card.polarity}</div>
+      </div>
+      <div class="r-sec">
+        <div class="r-label">Visual Symbolism</div>
+        <div class="r-text italic">${card.symbolism}</div>
+      </div>
+      ${actions}
+    `;
+  }
+
+  function pickUnique(count) {
+    const pool = DECK.slice();
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.slice(0, count);
+  }
+
+  // --- Sound & Navigation ---
+  document.getElementById('soundToggle').addEventListener('click', (e) => {
+    soundOn = !soundOn;
+    e.target.textContent = soundOn ? 'Sound: On' : 'Sound: Mute';
+    if (soundOn) playChime(528);
+  });
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('view-' + btn.dataset.tab).classList.add('active');
+      playRustle();
+    });
+  });
+
+  // --- VIEW 1: DAILY PULL ---
+  let dailyCard = pickUnique(1)[0];
+  let dailyRevealed = false;
+  const daily3d = document.getElementById('dailyCard3d');
+  const dailyFrontImg = document.getElementById('dailyFrontImg');
+  const dailyReading = document.getElementById('dailyReading');
+
+  function revealDaily() {
+    if (dailyRevealed) {
+      shuffleDaily(true);
+      return;
+    }
+    dailyFrontImg.src = dailyCard.img;
+    dailyFrontImg.alt = dailyCard.title;
+    daily3d.classList.add('flipped');
+    dailyRevealed = true;
+    playChime(432);
+    dailyReading.innerHTML = renderReadingHTML(dailyCard, 'Daily Sovereign Pull', true);
+    bindDailyActions();
+  }
+
+  function shuffleDaily(autoReveal = false) {
+    playRustle();
+    dailyRevealed = false;
+    daily3d.classList.remove('flipped');
+    daily3d.classList.remove('shuffling');
+    void daily3d.offsetWidth;
+    daily3d.classList.add('shuffling');
+    dailyCard = pickUnique(1)[0];
+    dailyFrontImg.src = dailyCard.img;
+    if (autoReveal) {
+      setTimeout(revealDaily, 440);
+    } else {
+      dailyReading.innerHTML = `<div class="reading-empty">
+        <h2>Deck Shuffled</h2>
+        <p>Your hexagram awaits beneath the obsidian veil. Click the face-down card when ready to reveal.</p>
+      </div>`;
+    }
+  }
+
+  function bindDailyActions() {
+    const again = document.getElementById('innerDrawAgain');
+    if (again) again.addEventListener('click', () => shuffleDaily(true));
+    const cp = dailyReading.querySelector('[data-copy-single]');
+    if (cp) cp.addEventListener('click', () => {
+      const q = document.getElementById('dailyIntent').value.trim();
+      const txt = `✦ The Kintsugi I Ching — Daily Pull\n` +
+        (q ? `Question: ${q}\n` : '') +
+        `${dailyCard.roman} · ${dailyCard.title} (${dailyCard.pinyin} — ${dailyCard.upper} over ${dailyCard.lower})\n` +
+        `Keywords: ${dailyCard.keywords}\n` +
+        `Guidance: ${dailyCard.oracle}\n` +
+        `Try the free interactive deck: https://huangzhiwei-git.itch.io/kintsugi-iching-64-oracle-deck`;
+      navigator.clipboard?.writeText(txt).then(() => toast('Reading copied to clipboard')).catch(() => toast('Reading ready'));
+    });
+  }
+
+  document.getElementById('dailyCardScene').addEventListener('click', revealDaily);
+  document.getElementById('dailyCardScene').addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); revealDaily(); }
+  });
+  document.getElementById('dailyDrawBtn').addEventListener('click', () => shuffleDaily(true));
+
+  // --- VIEW 2: THREE-CARD SPREAD ---
+  const POSITIONS = ['I · Present Ground', 'II · Hidden Pivot', 'III · Emerging Horizon'];
+  const FREQS = [396, 432, 528];
+  let spreadCards = [];
+  let spreadFlipped = [false, false, false];
+  let selectedSpreadIdx = -1;
+
+  function dealSpread() {
+    playRustle();
+    spreadCards = pickUnique(3);
+    spreadFlipped = [false, false, false];
+    selectedSpreadIdx = -1;
+    const row = document.getElementById('spreadRow');
+    row.innerHTML = '';
+    spreadCards.forEach((card, i) => {
+      const slot = document.createElement('div');
+      slot.className = 'card-slot';
+      slot.innerHTML = `
+        <div class="slot-label">${POSITIONS[i]}</div>
+        <div class="card-scene sm" data-idx="${i}">
+          <div class="card-3d shuffling">
+            <div class="card-face card-back">
+              <img src="cards/00_back.webp" alt="Card Back" />
+              <div class="tap-hint">Reveal</div>
+            </div>
+            <div class="card-face card-front">
+              <img src="${card.img}" alt="${card.title}" />
+            </div>
+          </div>
+        </div>`;
+      slot.querySelector('.card-scene').addEventListener('click', () => flipSpreadCard(i));
+      row.appendChild(slot);
+    });
+    document.getElementById('spreadReading').innerHTML = `<div class="reading-empty">
+      <h2>Three Cards Dealt</h2>
+      <p>Reveal each card in sequence to trace your situation from <strong>Present Ground</strong> through <strong>Hidden Pivot</strong> to <strong>Emerging Horizon</strong>.</p>
+    </div>`;
+  }
+
+  function flipSpreadCard(i) {
+    const scene = document.querySelector(`#spreadRow .card-scene[data-idx="${i}"]`);
+    if (!scene) return;
+    if (!spreadFlipped[i]) {
+      spreadFlipped[i] = true;
+      scene.querySelector('.card-3d').classList.add('flipped');
+      playChime(FREQS[i]);
+    }
+    selectedSpreadIdx = i;
+    document.querySelectorAll('#spreadRow .card-scene').forEach(s => s.classList.remove('selected'));
+    scene.classList.add('selected');
+    document.getElementById('spreadReading').innerHTML = renderReadingHTML(spreadCards[i], POSITIONS[i], false);
+  }
+
+  document.getElementById('spreadShuffleBtn').addEventListener('click', dealSpread);
+  document.getElementById('spreadRevealBtn').addEventListener('click', () => {
+    [0, 1, 2].forEach((i, idx) => setTimeout(() => flipSpreadCard(i), idx * 240));
+  });
+  document.getElementById('spreadCopyBtn').addEventListener('click', () => {
+    if (!spreadFlipped.some(Boolean)) { toast('Reveal at least one card first'); return; }
+    const q = document.getElementById('spreadIntent').value.trim();
+    const lines = ['✦ The Kintsugi I Ching — Three-Card Spread'];
+    if (q) lines.push(`Question: ${q}`);
+    spreadCards.forEach((c, i) => {
+      if (spreadFlipped[i]) lines.push(`${POSITIONS[i]}: ${c.roman} · ${c.title} — ${c.oracle}`);
+    });
+    lines.push('Full 300 DPI Printable Deck: https://huangzhiwei-git.itch.io/kintsugi-iching-64-oracle-deck');
+    navigator.clipboard?.writeText(lines.join('\n')).then(() => toast('3-Card spread copied'));
+  });
+  dealSpread();
+
+  // --- VIEW 3: 8-CARD SAMPLE PREVIEW + 56 SEALED VAULT ---
+  const gGrid = document.getElementById('galleryGrid');
+  DECK.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'g-card';
+    div.title = `${c.roman} · ${c.title}`;
+    div.innerHTML = `<img src="${c.img}" alt="${c.title}" draggable="false" />`;
+    div.addEventListener('click', () => openModal(c));
+    gGrid.appendChild(div);
+  });
+
+  const vGrid = document.getElementById('vaultGrid');
+  LOCKED.forEach(c => {
+    const a = document.createElement('a');
+    a.className = 'locked-pill';
+    a.href = 'https://huangzhiwei-git.itch.io/kintsugi-iching-64-oracle-deck';
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.title = `Unlock ${c.roman} · ${c.title} in the Full Edition`;
+    a.innerHTML = `<span class="locked-num">${c.roman}</span><span class="locked-name">${c.title}</span>`;
+    vGrid.appendChild(a);
+  });
+
+  // --- Modal ---
+  const modal = document.getElementById('modal');
+  function openModal(card) {
+    playChime(528);
+    document.getElementById('modalImg').src = card.img;
+    document.getElementById('modalImg').alt = card.title;
+    document.getElementById('modalBody').innerHTML = renderReadingHTML(card, 'Deck Archive', false);
+    modal.classList.add('open');
+  }
+  document.getElementById('modalClose').addEventListener('click', () => modal.classList.remove('open'));
+  modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+})();
+</script>
+</body>
+</html>
