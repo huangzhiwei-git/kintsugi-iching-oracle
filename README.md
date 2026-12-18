@@ -4,8 +4,11 @@
 
 **The Kintsugi I Ching** is a Song-Dynasty Obsidian Ink & 24K Gold Foil **64-Hexagram Oracle Deck**—combining classical *Book of Changes (I Ching / Yijing)* wisdom with zero-dependency interactive web craft and 300 DPI print-ready publishing.
 
+- **Play Free in Browser (GitHub Pages):** [https://huangzhiwei-git.github.io/kintsugi-iching-oracle/](https://huangzhiwei-git.github.io/kintsugi-iching-oracle/)
 - **Play Free in Browser (itch.io Mirror):** [https://huangzhiwei-git.itch.io/kintsugi-iching-online-oracle-demo](https://huangzhiwei-git.itch.io/kintsugi-iching-online-oracle-demo)
-- **Get the Full 64-Card 300 DPI Printable & Digital Suite (+ Free 8-Card Sample PDF):** [https://huangzhiwei-git.itch.io/kintsugi-iching-64-oracle-deck](https://huangzhiwei-git.itch.io/kintsugi-iching-64-oracle-deck)
+- **Full 64-Card 300 DPI Printable & Digital Suite (Overseas / itch.io):** [https://huangzhiwei-git.itch.io/kintsugi-iching-64-oracle-deck](https://huangzhiwei-git.itch.io/kintsugi-iching-64-oracle-deck)
+- **官方中文创作主页（花小柔 · 爱发电 Afdian）：** [https://afdian.com/a/huaxiaorou](https://afdian.com/a/huaxiaorou)
+- **官方中文数字商店（花小柔 · 面包多 Mianbaoduo）：** [https://mbd.pub/o/huaxiaorou](https://mbd.pub/o/huaxiaorou)
 
 ---
 
@@ -18,7 +21,7 @@
 
 ---
 
-## Full Collector's Printable & Digital Edition (itch.io)
+## Full Collector's Printable & Digital Edition
 
 Unlock all **64 Hexagram Cards + Reversible Celestial Card Back** in archival 300 DPI resolution:
 
@@ -27,7 +30,7 @@ Unlock all **64 Hexagram Cards + Reversible Celestial Card Back** in archival 30
 - **34-Page Illustrated English Guidebook PDF** (oracle guidance, elemental trigram polarity, and visual symbolism for all 64 hexagrams)
 - **Free 8-Card Printable Sample PDF** available directly on the product page
 
-👉 **[Download Full Edition & Free Printable Sample on itch.io](https://huangzhiwei-git.itch.io/kintsugi-iching-64-oracle-deck)**
+👉 **[Overseas Download on itch.io](https://huangzhiwei-git.itch.io/kintsugi-iching-64-oracle-deck)** · **[国内支持与数字版下载（爱发电 / 面包多）](https://afdian.com/a/huaxiaorou)**
 
 ---
 
@@ -35,10 +38,10 @@ Unlock all **64 Hexagram Cards + Reversible Celestial Card Back** in archival 30
 
 | Project | Description | Link |
 | :--- | :--- | :--- |
-| **PaperInk 2027** | Hyperlinked Monday-Start Planner PDF engineered for Color E-Ink tablets (reMarkable Paper Pro, Boox, Kobo) | [View on itch.io](https://huangzhiwei-git.itch.io/) |
-| **SnapBook Studio v2.0** | 100% offline local HTML tool for AI background removal, Lineart/Depth maps & draggable OpenPose rigs | [View on itch.io](https://huangzhiwei-git.itch.io/) |
-| **DeskPulse OBS Widgets** | 100% local offline Pomodoro, countdown & stream overlay HTML widgets for OBS Studio | [View on itch.io](https://huangzhiwei-git.itch.io/) |
-| **BladeImpact 2.5D** | Stylized 2.5D slash & hit VFX sprite/asset pack for Godot, Unity & indie action games | [View on itch.io](https://huangzhiwei-git.itch.io/) |
+| **PaperInk 2027** | Hyperlinked Monday-Start Planner PDF engineered for Color E-Ink tablets (reMarkable Paper Pro, Boox, Kobo) | [itch.io](https://huangzhiwei-git.itch.io/) · [面包多](https://mbd.pub/o/huaxiaorou) |
+| **SnapBook Studio v2.0** | 100% offline local HTML tool for AI background removal, Lineart/Depth maps & draggable OpenPose rigs | [itch.io](https://huangzhiwei-git.itch.io/) · [面包多](https://mbd.pub/o/huaxiaorou) |
+| **DeskPulse OBS Widgets** | 100% local offline Pomodoro, countdown & stream overlay HTML widgets for OBS Studio | [itch.io](https://huangzhiwei-git.itch.io/) · [面包多](https://mbd.pub/o/huaxiaorou) |
+| **BladeImpact 2.5D** | Stylized 2.5D slash & hit VFX sprite/asset pack for Godot, Unity & indie action games | [itch.io](https://huangzhiwei-git.itch.io/) · [爱发电](https://afdian.com/a/huaxiaorou) |
 
 ---
 
